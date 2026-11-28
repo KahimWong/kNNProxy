@@ -82,31 +82,26 @@ knnproxy build --corpus /path/to/corpus.jsonl --output indices/falcon \
 
 | Parameter | Benchmark |
 |---|---|
-| Neighbors $k$ (`--k`) | 2048 |
-| Retrieval temperature $\tau$ (`--temperature`) | Per token, selected from 1, 2, 3, 5, 10, 20 |
-| kNN weight $1-\lambda$ (`--knn-weight`) | Adaptive ceiling of 1.0 for Likelihood and 0.3 for Fast-DetectGPT and Binoculars |
-| Adaptive gate (`--adaptive`) | Training-set median with $c=1.0$ for Likelihood and $c=0.9$ for Fast-DetectGPT and Binoculars |
-| Lower-Tail Clipping $\gamma$ (`--clip`) | -8 |
+| Neighbors (`--k`) | 2048 |
+| Retrieval temperature `tau` (`--temperature`) | Selected per token from 1, 2, 3, 5, 10, 20 |
+| kNN weight `1 - lambda` (`--knn-weight`) | Adaptive ceiling of 1.0 for Likelihood and 0.3 for Fast-DetectGPT and Binoculars |
+| Adaptive gate (`--adaptive`) | Training-set median with `c = 1.0` for Likelihood and `c = 0.9` for Fast-DetectGPT and Binoculars |
+| Lower-Tail Clipping `gamma` (`--clip`) | -8 |
 | Detection prompt (`--prompt-file`) | `examples/paper_prompt.txt` |
 
-**Local Retrieval Error.** For each token's query representation $\mathbf{q}$, the error is defined as $\mathcal{U}(k,\tau;\mathbf{q})=c\,r_{\mathrm{eff}}+1/\sqrt{k_{\mathrm{eff}}}$. 
+**Local Retrieval Error.** For each token's query representation `q`, the error surrogate is `U(k, tau; q) = c * r_eff + 1 / sqrt(k_eff)`.
 
-**Adaptive $k$ and $\tau$.** Fix $k=2048$. For each token, candidate temperatures $\tau\in\{1,2,3,5,10,20\}$.
+**Adaptive k and tau.** Fix `k = 2048`. For each token, choose the temperature that minimizes `U` from `{1, 2, 3, 5, 10, 20}`. Let `U_star(q)` be the resulting minimum.
 
-**Adaptive $\lambda$.** The kNN weight is
+**Adaptive lambda.** Compute the kNN weight as
 
-```math
-1-\lambda(\mathbf{q})
-=
-w_{\max}\,\sigma\!\left(
-\mathcal{U}^{*}(\mathbf{q})-
-m_{\mathrm{train}}
-\right)
+```text
+1 - lambda(q) = w_max * sigmoid(U_star(q) - m_train)
 ```
 
-where $w_{\max}$ is the selected kNN weight ceiling, $\sigma$ is the sigmoid, $m_{\mathrm{train}}$ is the median error over the training data.
+Here `w_max` is the kNN weight ceiling and `m_train` is the median of `U_star` on the training calibration data.
 
-**Parameter Tuning.** We computed the median minimized surrogate over assistant-response tokens from 512 WildChat training conversations. On a held-out set of 300 LLM-generated and 300 human texts, we swept $c$ from 0.1 to 1.0 and the ceiling $w_{\max}$ from 0.0 to 1.0 in steps of 0.1. We selected the pair with the highest development AUROC for each detector. The selected $(c,w_{\max})$ pairs are $(1.0,1.0)$ for Likelihood and $(0.9,0.3)$ for Fast-DetectGPT and Binoculars.
+**Parameter Tuning.** We computed the median minimized surrogate over assistant-response tokens from 512 WildChat training conversations. On a held-out set of 300 LLM-generated and 300 human texts, we swept `c` from 0.1 to 1.0 and `w_max` from 0.0 to 1.0 in steps of 0.1. We selected the pair with the highest development AUROC for each detector. The selected `(c, w_max)` pairs are `(1.0, 1.0)` for Likelihood and `(0.9, 0.3)` for Fast-DetectGPT and Binoculars.
 
 ## 📚 Citation
 
