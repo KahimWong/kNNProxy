@@ -1,0 +1,2 @@
+{"prompt":"Write a short paragraph about the Moon.","response":"The Moon orbits Earth and shapes the rhythm of its tides."}
+{"messages":[{"role":"user","content":"Describe a sunrise."},{"role":"assistant","content":"The first light reached the hills."},{"role":"user","content":"Continue."},{"role":"assistant","content":"Gold spread across the valley."}]}

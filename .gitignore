@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+outputs/
+indices/
+checkpoints/
+*.faiss
+*.npy
+*.tmp
+*.safetensors
+*.bin
+*.jsonl
+!examples/*.jsonl
