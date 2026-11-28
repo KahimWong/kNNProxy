@@ -6,9 +6,9 @@
 
 ## Benchmark
 
-This table reports new results on more test sets than the original paper. Use it as a reference when reproducing the expanded evaluation. The datasets and model artifacts are linked below. [Data preparation](#data-preparation)
+This table reports results on more test sets than the original paper. Use it as a reference when reproducing kNNProxy. The datasets and model artifacts are linked below.
 
-Each cell reports **AUROC / TPR at 1% FPR**. All methods use Falcon-7B-Instruct as the scorer and Falcon-7B as the reference.
+Each cell reports **AUROC / TPR at 1% FPR**. All methods use Falcon-7B-Instruct(DALA) as the scorer and Falcon-7B as the reference.
 
 | Test set | Method | Likelihood | Fast-DetectGPT | Binoculars |
 |---|---|---:|---:|---:|
