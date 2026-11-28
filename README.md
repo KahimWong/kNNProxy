@@ -89,11 +89,11 @@ knnproxy build --corpus /path/to/corpus.jsonl --output indices/falcon \
 | Lower-Tail Clipping $\gamma$ (`--clip`) | -8 |
 | Detection prompt (`--prompt-file`) | `examples/paper_prompt.txt` |
 
-**Local Retrieval Error.** For each token's query representation $\mathbf{q}$, the paper defines the surrogate $\mathcal{U}(k,\tau;\mathbf{q})=c\,r_{\mathrm{eff}}+1/\sqrt{k_{\mathrm{eff}}}$. The effective radius $r_{\mathrm{eff}}$ is the weighted average distance to the retrieved neighbors. The effective neighborhood size $k_{\mathrm{eff}}$ decreases when a few neighbors carry most of the weight. The global calibration coefficient $c$ (called $L_k$ in the benchmark scripts) controls how strongly the effective radius contributes to the surrogate.
+**Local Retrieval Error.** For each token's query representation $\mathbf{q}$, the error is defined as $\mathcal{U}(k,\tau;\mathbf{q})=c\,r_{\mathrm{eff}}+1/\sqrt{k_{\mathrm{eff}}}$. 
 
-**Adaptive $k$ and $\tau$.** The benchmark fixes $k=2048$. For each token, it evaluates $\mathcal{U}$ at the candidate temperatures $\tau\in\{1,2,3,5,10,20\}$ and selects the temperature with the lowest value.
+**Adaptive $k$ and $\tau$.** Fix $k=2048$. For each token, candidate temperatures $\tau\in\{1,2,3,5,10,20\}$.
 
-**Adaptive $\lambda$.** The paper denotes the proxy weight by $\lambda$ and the kNN weight by $1-\lambda$. The benchmark computes the kNN weight as
+**Adaptive $\lambda$.** The kNN weight is
 
 ```math
 1-\lambda(\mathbf{q})
@@ -104,9 +104,9 @@ m_{\mathrm{train}}
 \right)
 ```
 
-where $w_{\max}$ is the selected kNN weight ceiling, $\sigma$ is the sigmoid, and $\mathcal{U}^{*}(\mathbf{q})=\min_{\tau}\mathcal{U}(2048,\tau;\mathbf{q})$ over the candidate temperatures. Here $m_{\mathrm{train}}$ is the median of $\mathcal{U}^{*}$ over the training calibration queries. This gives half the ceiling at the median and a larger kNN weight at higher surrogate values. The paper's sigmoid assigns higher surrogate values a larger proxy weight.
+where $w_{\max}$ is the selected kNN weight ceiling, $\sigma$ is the sigmoid, $m_{\mathrm{train}}$ is the median error over the training data.
 
-**Parameter Tuning.** For each candidate $c$, we computed the median minimized surrogate over assistant-response tokens from 512 WildChat training conversations. On a held-out set of 300 LLM-generated and 300 human texts, we swept $c$ from 0.1 to 1.0 and the ceiling from 0.0 to 1.0 in steps of 0.1. We selected the pair with the highest development AUROC for each detector, breaking ties by TPR at 1% FPR, then by the smaller ceiling and smaller $c$. The selected $(c,\text{ceiling})$ pairs were $(1.0,1.0)$ for Likelihood and $(0.9,0.3)$ for Fast-DetectGPT and Binoculars.
+**Parameter Tuning.** We computed the median minimized surrogate over assistant-response tokens from 512 WildChat training conversations. On a held-out set of 300 LLM-generated and 300 human texts, we swept $c$ from 0.1 to 1.0 and the ceiling $w_{\max}$ from 0.0 to 1.0 in steps of 0.1. We selected the pair with the highest development AUROC for each detector. The selected $(c,w_{\max})$ pairs are $(1.0,1.0)$ for Likelihood and $(0.9,0.3)$ for Fast-DetectGPT and Binoculars.
 
 ## 📚 Citation
 
