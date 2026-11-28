@@ -95,15 +95,15 @@ knnproxy build --corpus /path/to/corpus.jsonl --output indices/falcon \
 
 **Adaptive $\lambda$.** The paper denotes the proxy weight by $\lambda$ and the kNN weight by $1-\lambda$. The benchmark computes the kNN weight as
 
-$$
+```math
 1-\lambda(\mathbf{q})
 =
 w_{\max}\,\sigma\!\left(
 \mathcal{U}^{*}(\mathbf{q})-
 \operatorname{median}_{\mathbf{q}'\in\mathcal{Q}_{\mathrm{train}}}
 \mathcal{U}^{*}(\mathbf{q}')
-\right),
-$$
+\right)
+```
 
 where $w_{\max}$ is the selected kNN weight ceiling, $\sigma$ is the sigmoid, and $\mathcal{U}^{*}(\mathbf{q})=\min_{\tau}\mathcal{U}(2048,\tau;\mathbf{q})$ over the candidate temperatures. The median uses the training calibration queries. This gives half the ceiling at the median and a larger kNN weight at higher surrogate values. The paper's sigmoid assigns higher surrogate values a larger proxy weight.
 
