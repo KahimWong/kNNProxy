@@ -43,7 +43,7 @@ Each cell reports **AUROC / TPR at 1% FPR**. All methods use Falcon-7B-Instruct 
 | LoRA adapter | [Falcon-7B-Instruct adapter](https://huggingface.co/Jason37437/kNNProxy-Falcon-7B-Instruct/tree/main) |
 | kNN datastore | [FAISS index](https://huggingface.co/Jason37437/kNNProxy-Falcon-7B-Instruct/tree/main/index) |
 
-The datastore uses 5,000 English GPT-4 conversations from January through June with an initial prompt under 512 characters, sampled with seed 42. For a custom corpus, use the [example JSONL format](examples/corpus.jsonl). The benchmark table uses Glimpse's main split and the DetectRL subset distributed by DNA-DetectLLM.
+The datastore uses 5,000 English GPT-4 conversations. For a custom corpus, use the [example JSONL format](examples/corpus.jsonl).
 
 ```bash
 hf download Jason37437/kNNProxy-Falcon-7B-Instruct --include 'index/*' --local-dir ./artifacts/falcon
@@ -53,7 +53,7 @@ For `knnproxy score`, use `--model tiiuae/falcon-7b-instruct`, `--adapter Jason3
 
 ## 🚀 Quick Start
 
-Install from the repository root with Python 3.10+ and a PyTorch build for your CUDA setup. The original Falcon experiments ran on two NVIDIA GeForce RTX 4090 GPUs.
+The original Falcon experiments ran on two NVIDIA GeForce RTX 4090 GPUs.
 
 ```bash
 pip install -e .
@@ -69,7 +69,7 @@ knnproxy score --input examples/texts.jsonl --output outputs/scores.jsonl \
   --temperature 3 --knn-weight 0.2 --prompt-file examples/paper_prompt.txt
 ```
 
-The example uses two GPUs. For Likelihood alone, omit `--reference-model`. Higher scores indicate more likely LLM-generated text.
+For Likelihood alone, omit `--reference-model`. Higher scores indicate more likely LLM-generated text.
 
 To index your own [JSONL corpus](examples/corpus.jsonl), run the following command. Use the same model and adapter for scoring and point `--index` at the output directory.
 
