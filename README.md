@@ -100,12 +100,11 @@ knnproxy build --corpus /path/to/corpus.jsonl --output indices/falcon \
 =
 w_{\max}\,\sigma\!\left(
 \mathcal{U}^{*}(\mathbf{q})-
-\operatorname{median}_{\mathbf{q}'\in\mathcal{Q}_{\mathrm{train}}}
-\mathcal{U}^{*}(\mathbf{q}')
+m_{\mathrm{train}}
 \right)
 ```
 
-where $w_{\max}$ is the selected kNN weight ceiling, $\sigma$ is the sigmoid, and $\mathcal{U}^{*}(\mathbf{q})=\min_{\tau}\mathcal{U}(2048,\tau;\mathbf{q})$ over the candidate temperatures. The median uses the training calibration queries. This gives half the ceiling at the median and a larger kNN weight at higher surrogate values. The paper's sigmoid assigns higher surrogate values a larger proxy weight.
+where $w_{\max}$ is the selected kNN weight ceiling, $\sigma$ is the sigmoid, and $\mathcal{U}^{*}(\mathbf{q})=\min_{\tau}\mathcal{U}(2048,\tau;\mathbf{q})$ over the candidate temperatures. Here $m_{\mathrm{train}}$ is the median of $\mathcal{U}^{*}$ over the training calibration queries. This gives half the ceiling at the median and a larger kNN weight at higher surrogate values. The paper's sigmoid assigns higher surrogate values a larger proxy weight.
 
 **Parameter Tuning.** For each candidate $c$, we computed the median minimized surrogate over assistant-response tokens from 512 WildChat training conversations. On a held-out set of 300 LLM-generated and 300 human texts, we swept $c$ from 0.1 to 1.0 and the ceiling from 0.0 to 1.0 in steps of 0.1. We selected the pair with the highest development AUROC for each detector, breaking ties by TPR at 1% FPR, then by the smaller ceiling and smaller $c$. The selected $(c,\text{ceiling})$ pairs were $(1.0,1.0)$ for Likelihood and $(0.9,0.3)$ for Fast-DetectGPT and Binoculars.
 
